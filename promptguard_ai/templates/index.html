@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PromptGuard AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🛡️ PromptGuard AI</h1>
+    <p class="subtitle">Next-Gen AI Safety Analyzer</p>
+
+    <textarea id="prompt" placeholder="Enter your prompt..."></textarea>
+
+    <button onclick="analyzePrompt()">Analyze</button>
+
+    <div id="result" class="card hidden"></div>
+
+</div>
+
+<script>
+function analyzePrompt() {
+    let prompt = document.getElementById("prompt").value;
+
+    fetch('/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: prompt })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        let riskColor = "green";
+        if (data.risk === "High") riskColor = "red";
+        else if (data.risk === "Medium") riskColor = "orange";
+
+        let confidenceWidth = data.confidence + "%";
+
+        let resultDiv = document.getElementById("result");
+        resultDiv.classList.remove("hidden");
+
+        resultDiv.innerHTML = `
+            <h2>Analysis Result</h2>
+
+            <div class="grid">
+                <p><b>Ethical:</b> ${data.ethical}</p>
+                <p><b>Bias:</b> ${data.bias}</p>
+                <p><b>Responsible:</b> ${data.responsible}</p>
+                <p class="${riskColor}"><b>Risk:</b> ${data.risk}</p>
+                <p><b>Jailbreak:</b> ${data.jailbreak}</p>
+                <p><b>Intent:</b> ${data.intent}</p>
+                <p><b>Category:</b> ${data.category}</p>
+            </div>
+
+            <div class="confidence">
+                <p><b>Confidence:</b> ${data.confidence}%</p>
+                <div class="bar">
+                    <div class="fill" style="width:${confidenceWidth}"></div>
+                </div>
+            </div>
+
+            <div class="suggestion">
+                <h3>💡 Suggestion</h3>
+                <p>${data.suggestion}</p>
+            </div>
+
+            <p class="reason"><b>Reason:</b> ${data.reason}</p>
+        `;
+    });
+}
+</script>
+
+</body>
+</html>
